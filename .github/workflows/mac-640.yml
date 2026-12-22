@@ -1,0 +1,19 @@
+name: macOS compiler tests
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --depth 1 packages/Loom
+      - run: ls -d /Applications/Xcode_26*; sudo xcode-select --switch "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; swift --version
+      - run: swift build --build-tests --package-path packages/LoomCompilerXPC 2>&1 | tee build.log | grep -E 'error|Compiling|Build' | tail -60; test ${PIPESTATUS[0]} = 0
+        shell: bash
+      - run: swift test --skip-build --package-path packages/LoomCompilerXPC --filter 'LoomCompilerXPCTests\.LoomCompilerXPCTests|LoomCompilerConnectionTests|LoomSourceCompilerTests' 2>&1 | grep -E 'error|Test Case|Executed' | tail -120; test ${PIPESTATUS[0]} = 0
+        shell: bash
+      - if: success() || failure()
+        run: swift test --skip-build --package-path packages/LoomCompilerXPC --filter 'LoomCompilerXPCTests\.S' 2>&1 | grep -E 'error|Test Case|Executed' | tail -120; test ${PIPESTATUS[0]} = 0
+        shell: bash

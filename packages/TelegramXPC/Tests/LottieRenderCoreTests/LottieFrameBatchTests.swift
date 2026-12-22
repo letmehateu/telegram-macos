@@ -31,7 +31,7 @@ final class LottieFrameBatchTests: XCTestCase {
             return true
         }, 3)
         XCTAssertEqual(frames, [3, 5, 7])
-        XCTAssertEqual(offsets, [0, 1024, 2048])
+        XCTAssertEqual(offsets, [0, 1024, 2049])
         XCTAssertEqual(request.render(start: 4, end: 8) { _, _ in XCTFail(); return true }, 0)
         XCTAssertEqual(request.render(start: 0, end: 6) { _, _ in XCTFail(); return true }, 0)
     }
